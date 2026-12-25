@@ -1,4 +1,5 @@
 import json
+import hashlib
 import os
 import re
 import tempfile
@@ -75,8 +76,11 @@ def download_update(cancel):
     if not asset:
         return f"В релизе отсутствует архив {name}."
     destination = Path(shell.SHGetKnownFolderPath(shellcon.FOLDERID_Downloads)) / name
-    if destination.is_file() and destination.stat().st_size == asset["size"]:
-        return f"Обновление уже в «Загрузках» — {name}"
+    if destination.is_file():
+        digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+        if destination.stat().st_size == asset["size"] and digest == asset["digest"].removeprefix("sha256:"):
+            return f"Обновление уже в «Загрузках» — {name}"
+        return f"Архив {name} в «Загрузках» не совпадает с релизом. Удали его вручную и скачай снова."
     if destination.exists():
         return f"В «Загрузках» уже есть другой файл {name}. Перемести его и повтори."
 
@@ -95,6 +99,8 @@ def download_update(cancel):
                 raise OSError("Архив скачан не полностью.")
         if cancel.is_set():
             return "Загрузка отменена."
+        if hashlib.sha256(temporary.read_bytes()).hexdigest() != asset["digest"].removeprefix("sha256:"):
+            raise OSError("Контрольная сумма архива не совпадает с GitHub.")
         temporary.rename(destination)
         return f"Обновление скачано в «Загрузки» — {name}"
     finally:

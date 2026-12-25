@@ -25,10 +25,13 @@ import jarvis_updates as updates
 
 def gemini_client():
     key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-    key_file = updates.SETTINGS.with_name("gemini.dpapi")
+    key_file = os.path.join(os.path.dirname(__file__), "jarvis.dpapi")
     if not key and key_file.is_file():
         import win32crypt
-        key = win32crypt.CryptUnprotectData(key_file.read_bytes(), None, None, None, 1)[1].decode()
+        try:
+            key = win32crypt.CryptUnprotectData(key_file.read_bytes(), None, None, None, 1)[1].decode()
+        except Exception:
+            key = None
     if not key:
         raise RuntimeError("Для чата задай GEMINI_API_KEY в переменных среды Windows и перезапусти Jarvis_CJ.")
     return genai.Client(api_key=key)
