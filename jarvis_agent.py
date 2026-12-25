@@ -152,10 +152,14 @@ def sound_key(name):
     name = normalize(name).replace(" ", "")
     for letters, sound in (("ch", "ч"), ("sh", "ш"), ("ph", "ф"), ("ck", "к"), ("oo", "у")):
         name = name.replace(letters, sound)
-    return name.translate(str.maketrans("abcdefghijklmnopqrstuvwxyz", [
-        "а", "б", "к", "д", "е", "ф", "г", "х", "и", "дж", "к", "л", "м",
-        "н", "о", "п", "к", "р", "с", "т", "у", "в", "в", "кс", "и", "з"
-    ]))
+    transliteration = {
+        "a": "а", "b": "б", "c": "к", "d": "д", "e": "е", "f": "ф",
+        "g": "г", "h": "х", "i": "и", "j": "дж", "k": "к", "l": "л",
+        "m": "м", "n": "н", "o": "о", "p": "п", "q": "к", "r": "р",
+        "s": "с", "t": "т", "u": "у", "v": "в", "w": "в", "x": "кс",
+        "y": "и", "z": "з",
+    }
+    return "".join(transliteration.get(letter, letter) for letter in name)
 
 
 def resolve_app(names):
