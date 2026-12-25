@@ -32,6 +32,16 @@ def gemini_client():
             key = win32crypt.CryptUnprotectData(key_file.read_bytes(), None, None, None, 1)[1].decode()
         except Exception:
             key = None
+    if not key and os.path.isfile(updates.SETTINGS.with_name("gemini.dpapi")):
+        import win32crypt
+        try:
+            encrypted_key = updates.SETTINGS.with_name("gemini.dpapi").read_bytes()
+            key = win32crypt.CryptUnprotectData(encrypted_key, None, None, None, 1)[1].decode()
+            os.makedirs(os.path.dirname(key_file), exist_ok=True)
+            with open(key_file, "xb") as key_file_stream:
+                key_file_stream.write(win32crypt.CryptProtectData(key.encode(), "Jarvis_CJ", None, None, None, 1))
+        except Exception:
+            pass
     if not key:
         raise RuntimeError("Для чата задай GEMINI_API_KEY в переменных среды Windows и перезапусти Jarvis_CJ.")
     return genai.Client(api_key=key)
