@@ -1,0 +1,11 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env*
+*.dpapi
+*.lnk
+*.zip
+*.log
+settings.json
+jarvis.ico
